@@ -1,0 +1,184 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>B站下载器</title>
+  <link rel="stylesheet" href="/style.css?v=20260717e">
+</head>
+<body>
+  <div class="app">
+    <!-- Compact Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="logo">📺</span>
+        <div>
+          <h1>B站下载器</h1>
+          <span id="status" class="status-badge" data-state="idle">就绪</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="donate-btn" class="btn-sm btn-donate" title="打赏作者">☕ 打赏</button>
+        <button id="theme-toggle" class="icon-btn" title="切换主题">🌙</button>
+      </div>
+    </header>
+
+    <!-- Tool Check Bar -->
+    <div id="tool-tip" class="toast" hidden>
+      <span id="tool-tip-message"></span>
+      <button id="tool-recheck" class="toast-btn">重检</button>
+    </div>
+
+    <!-- Login Row -->
+    <div class="card login-card">
+      <div class="login-row">
+        <div class="login-info">
+          <span class="label-sm">B站账号</span>
+          <span id="login-status" class="tag">未登录</span>
+        </div>
+        <div class="login-btns">
+          <button id="login-btn" class="btn-sm">扫码</button>
+          <button id="logout-btn" class="btn-sm btn-sm-outline" disabled>退出</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Form -->
+    <form id="download-form" class="card">
+      <!-- URL -->
+      <label class="field">
+        <span class="label">B站链接</span>
+        <div class="input-group">
+          <input id="url" name="url" type="url" required autocomplete="off" placeholder="粘贴视频/番剧链接…">
+          <button id="fetch-meta" type="button" class="btn-inline" title="获取分集">📋</button>
+        </div>
+      </label>
+
+      <!-- Media Type -->
+      <div class="field">
+        <span class="label">下载类型</span>
+        <div class="segmented">
+          <label><input type="radio" name="media" value="auto" checked><span>自动</span></label>
+          <label><input type="radio" name="media" value="video"><span>视频</span></label>
+          <label><input type="radio" name="media" value="audio"><span>音频</span></label>
+        </div>
+      </div>
+
+      <!-- Episodes -->
+      <div class="field" id="episode-field" hidden>
+        <div class="label-row">
+          <span class="label">分集</span>
+          <span id="episode-info" class="label-hint" hidden></span>
+        </div>
+        <div class="btn-group" hidden id="episode-btns">
+          <button id="episode-select-all" type="button" class="btn-link">全选</button>
+          <button id="episode-select-none" type="button" class="btn-link">清空</button>
+        </div>
+        <div id="episode-list" class="episode-list" hidden></div>
+        <input id="episodes" name="episodes" type="hidden">
+      </div>
+
+      <!-- Output -->
+      <label class="field">
+        <span class="label">保存目录</span>
+        <div class="input-group">
+          <input id="output" name="output" type="text" autocomplete="off" placeholder="留空=系统下载目录">
+          <button id="output-browse" type="button" class="btn-inline" title="选择">📁</button>
+          <button id="output-clear" type="button" class="btn-inline btn-inline-ghost" title="清空">✕</button>
+        </div>
+      </label>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button id="start-button" type="submit" class="btn-primary">⬇ 开始下载</button>
+        <button id="stop-button" type="button" class="btn-danger" disabled>⏹ 停止</button>
+      </div>
+    </form>
+
+    <!-- Download List -->
+    <section class="card downloads-card">
+      <div class="card-header">
+        <h2>下载列表</h2>
+        <span id="download-count" class="badge">0</span>
+      </div>
+      <div id="download-list" class="download-list">
+        <div class="empty-state">提交任务后在此查看进度</div>
+      </div>
+      <div id="download-pagination" class="pagination" hidden>
+        <button id="page-prev" type="button">◀</button>
+        <span id="page-status">1/1</span>
+        <button id="page-next" type="button">▶</button>
+      </div>
+    </section>
+
+    <!-- Log Panel (collapsible) -->
+    <section class="card log-card">
+      <div class="card-header collapsible" id="log-header">
+        <h2>📋 日志</h2>
+        <div class="card-header-actions">
+          <button id="clear-log" class="btn-link">清空</button>
+          <span id="log-toggle" class="collapse-icon">▲</span>
+        </div>
+      </div>
+      <pre id="log" class="log-body"></pre>
+    </section>
+  </div>
+
+  <!-- QR Modal -->
+  <div id="qr-modal" class="modal" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📱 扫码登录 B站</h3>
+        <button id="qr-close" class="icon-btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="qr-container" class="qr-box">
+          <p id="qr-hint">生成中…</p>
+        </div>
+        <p id="qr-status" class="qr-status"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Path Picker Modal -->
+  <div id="path-modal" class="modal" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3>📁 选择保存目录</h3>
+        <button id="path-close" class="icon-btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="path-breadcrumb" class="path-breadcrumb"></div>
+        <div id="path-list" class="path-list"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="path-up" class="btn-sm" title="上一级">⬆ 上级</button>
+          <button id="path-new-folder" class="btn-sm" title="新建文件夹">📁 新建</button>
+          <span style="flex:1"></span>
+          <button id="path-confirm" class="btn-primary">选择此目录</button>
+          <button id="path-cancel" class="btn-sm btn-sm-outline">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donate Modal -->
+  <div id="donate-modal" class="modal" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>☕ 打赏作者</h3>
+        <button id="donate-close" class="icon-btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text2);font-size:13px;margin-bottom:14px">感谢支持，扫码打赏~</p>
+        <img src="/打赏码.png" alt="打赏码" style="max-width:240px;border-radius:8px;border:1px solid var(--border)">
+      </div>
+    </div>
+  </div>
+
+  <script src="/qrcode.min.js"></script>
+  <script src="/app.js?v=20260717e"></script>
+</body>
+</html>
