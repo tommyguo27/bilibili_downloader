@@ -250,6 +250,14 @@ Download summary: succeeded 3, failed 0
 -e all
 ```
 
+## 打赏
+
+如果这个工具对你有帮助，欢迎请作者喝杯咖啡 ☕
+
+<img src="docs/打赏码.png" alt="打赏码" width="260">
+
+---
+
 ## 后续计划
 
 - 根据需要补充更多输出格式选项。
